@@ -5,9 +5,9 @@ import * as THREE from 'three';
 class SceneBoundary extends Component<{children:ReactNode},{failed:boolean}>{state={failed:false};static getDerivedStateFromError(){return {failed:true}}render(){return this.state.failed?<div className="scene-fallback">✦<span>ENCOUNTER ONLINE · LOW GRAPHICS MODE</span></div>:this.props.children}}
 function Model({small=false,position=[0,0,0]}:{small?:boolean;position?:[number,number,number]}){
  const mobile=useThree(state=>state.size.width<760);
- const gltf=useLoader(GLTFLoader,'/models/ship.glb');const group=useRef<THREE.Group>(null);
+ const gltf=useLoader(GLTFLoader,small?'/models/ship.glb':'/models/asteroid.glb');const group=useRef<THREE.Group>(null);
  const model=useMemo(()=>{const clone=gltf.scene.clone(true);const box=new THREE.Box3().setFromObject(clone);const size=box.getSize(new THREE.Vector3());clone.position.sub(box.getCenter(new THREE.Vector3()));const normalized=new THREE.Group();normalized.add(clone);normalized.scale.setScalar((small?.48:mobile?1.7:2.5)/Math.max(size.x,size.y,size.z));return normalized},[gltf,small,mobile]);
- useFrame(({clock})=>{if(group.current){group.current.position.y=position[1]+Math.sin(clock.elapsedTime*.5+position[0])*(small?.025:.07);group.current.rotation.y=Math.PI+(small?-.12:.4)+Math.sin(clock.elapsedTime*.16)*.08}});
+ useFrame(({clock})=>{if(group.current){group.current.position.y=position[1]+Math.sin(clock.elapsedTime*.5+position[0])*(small?.025:.07);group.current.rotation.y=small?Math.PI-.12+Math.sin(clock.elapsedTime*.16)*.08:clock.elapsedTime*.055}});
  return <group ref={group} position={position} rotation={[small?-.2:.2,Math.PI+.4,small?0:.13]}><primitive object={model} dispose={null}/></group>
 }
 function World({busy,shot,phase,watchers}:{busy:boolean;shot:number;phase:string;watchers:number}){
